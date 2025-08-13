@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model UserSettings {
+  id               String   @id @default(cuid())
+  timezone         String   @default("UTC")
+  currency         String   @default("USD")
+  units            String   @default("metric") // metric, imperial
+  dietaryPrefs     String   @default("{}") // JSON string
+  encryptionEnabled Boolean @default(false)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
+
+model Task {
+  id          String    @id @default(cuid())
+  title       String
+  notes       String?
+  dueAt       DateTime?
+  repeatRule  String?   // RRULE string
+  tags        String    @default("[]") // JSON array
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Habit {
+  id            String   @id @default(cuid())
+  name          String
+  cadence       String   // daily, weekly, monthly
+  targetPerPeriod Int    @default(1)
+  streak        Int      @default(0)
+  history       String   @default("[]") // JSON array of completion dates
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model CalendarEvent {
+  id          String   @id @default(cuid())
+  title       String
+  description String?
+  startAt     DateTime
+  endAt       DateTime
+  allDay      Boolean  @default(false)
+  location    String?
+  source      String   @default("local") // local, ics, caldav
+  rrule       String?  // RRULE string
+  reminders   String   @default("[]") // JSON array
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PantryItem {
+  id         String    @id @default(cuid())
+  name       String
+  quantity   Float
+  unit       String
+  expiresOn  DateTime?
+  tags       String    @default("[]") // JSON array
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model Recipe {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  ingredients String   // JSON array
+  instructions String  // Markdown
+  tags        String   @default("[]") // JSON array
+  calories    Int?
+  protein     Float?
+  carbs       Float?
+  fat         Float?
+  timeMinutes Int?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model MealPlan {
+  id       String   @id @default(cuid())
+  date     DateTime
+  mealType String   // breakfast, lunch, dinner, snack
+  recipeId String?
+  notes    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@relation("MealPlanRecipe", fields: [recipeId], references: [id])
+}
+
+model WorkoutTemplate {
+  id     String @id @default(cuid())
+  name   String
+  blocks String // JSON array of exercise blocks
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model WorkoutLog {
+  id               String   @id @default(cuid())
+  date             DateTime
+  templateId       String?
+  entries          String   // JSON array
+  durationMin      Int?
+  perceivedExertion Int?    // 1-10 scale
+  notes            String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@relation("WorkoutLogTemplate", fields: [templateId], references: [id])
+}
+
+model FinancialAccount {
+  id                String   @id @default(cuid())
+  name              String
+  type              String   // cash, checking, credit, investment, loan
+  institution       String?
+  balanceSnapshots  String   @default("[]") // JSON array
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+}
+
+model Transaction {
+  id            String    @id @default(cuid())
+  accountId     String
+  date          DateTime
+  amount        Float
+  payee         String
+  memo          String?
+  categoryId    String?
+  subcategoryId String?
+  isTransfer    Boolean   @default(false)
+  importedHash  String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@relation("TransactionAccount", fields: [accountId], references: [id])
+  @@relation("TransactionCategory", fields: [categoryId], references: [id])
+  @@relation("TransactionSubcategory", fields: [subcategoryId], references: [id])
+}
+
+model Category {
+  id       String   @id @default(cuid())
+  parentId String?
+  name     String
+  type     String   // expense, income, transfer
+  color    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@relation("CategoryParent", fields: [parentId], references: [id])
+}
+
+model Bill {
+  id         String   @id @default(cuid())
+  name       String
+  amount     Float
+  cadence    String   // RRULE string
+  nextDueOn  DateTime
+  autopay    Boolean  @default(false)
+  notes      String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Note {
+  id        String   @id @default(cuid())
+  title     String
+  body      String   // Markdown
+  tags      String   @default("[]") // JSON array
+  pinned    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

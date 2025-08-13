@@ -1,0 +1,31 @@
+{
+  "name": "life-os",
+  "version": "1.0.0",
+  "description": "A local-first personal assistant for everyday life",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "pnpm --filter @life-os/desktop dev",
+    "build": "pnpm --filter @life-os/desktop tauri build",
+    "test": "pnpm --filter @life-os/core test && pnpm --filter @life-os/ui test",
+    "test:e2e": "pnpm --filter @life-os/desktop test:e2e",
+    "seed": "pnpm --filter @life-os/db seed",
+    "db:generate": "pnpm --filter @life-os/db generate",
+    "db:migrate": "pnpm --filter @life-os/db migrate",
+    "db:studio": "pnpm --filter @life-os/db studio",
+    "lint": "pnpm --recursive lint",
+    "type-check": "pnpm --recursive type-check"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "typescript": "^5.0.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "packageManager": "pnpm@8.0.0"
+}
